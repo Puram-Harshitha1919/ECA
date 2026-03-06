@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ECA – Analytics Dashboard</title>
+    <meta name="description"
+        content="Live e-commerce analytics dashboard showing sales trends, product performance and order statistics." />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body class="dashboard-page">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <span class="nav-logo">📦</span>
+            <span class="brand-text">ECA System</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#section-kpis" class="nav-link active" id="nl-kpis">📊 Overview</a>
+            <a href="#section-monthly" class="nav-link" id="nl-monthly">📅 Monthly Revenue</a>
+            <a href="#section-category" class="nav-link" id="nl-category">🏷️ Categories</a>
+            <a href="#section-products" class="nav-link" id="nl-products">🏆 Top Products</a>
+            <a href="#section-geo" class="nav-link" id="nl-geo">🗺️ City Sales</a>
+            <a href="#section-orders" class="nav-link" id="nl-orders">📋 Orders</a>
+        </nav>
+        <a href="/" id="back-home-link" class="sidebar-back">← Back to Home</a>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="dash-main">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-btn" id="menu-btn" aria-label="Toggle sidebar">☰</button>
+                <h1 class="topbar-title">Analytics Dashboard</h1>
+            </div>
+            <div class="topbar-right">
+                <span class="live-badge">🟢 Live Data</span>
+                <span class="date-badge" id="date-badge"></span>
+            </div>
+        </header>
+
+        <div class="dash-body">
+
+            <!-- ── KPI CARDS ─────────────────────────────────── -->
+            <section class="dash-section" id="section-kpis">
+                <h2 class="section-heading">Overview</h2>
+                <div class="kpi-grid" id="kpi-grid">
+                    <div class="kpi-card glass" id="kpi-revenue">
+                        <div class="kpi-icon">💰</div>
+                        <div class="kpi-body">
+                            <span class="kpi-label">Total Revenue</span>
+                            <span class="kpi-value" id="kv-revenue">—</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card glass" id="kpi-orders">
+                        <div class="kpi-icon">🛒</div>
+                        <div class="kpi-body">
+                            <span class="kpi-label">Total Orders</span>
+                            <span class="kpi-value" id="kv-orders">—</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card glass" id="kpi-customers">
+                        <div class="kpi-icon">👥</div>
+                        <div class="kpi-body">
+                            <span class="kpi-label">Customers</span>
+                            <span class="kpi-value" id="kv-customers">—</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card glass" id="kpi-aov">
+                        <div class="kpi-icon">📦</div>
+                        <div class="kpi-body">
+                            <span class="kpi-label">Avg Order Value</span>
+                            <span class="kpi-value" id="kv-aov">—</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card glass" id="kpi-delivered">
+                        <div class="kpi-icon">✅</div>
+                        <div class="kpi-body">
+                            <span class="kpi-label">Delivered</span>
+                            <span class="kpi-value" id="kv-delivered">—</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card glass" id="kpi-cancelled">
+                        <div class="kpi-icon">❌</div>
+                        <div class="kpi-body">
+                            <span class="kpi-label">Cancelled</span>
+                            <span class="kpi-value" id="kv-cancelled">—</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── MONTHLY REVENUE ────────────────────────────── -->
+            <section class="dash-section" id="section-monthly">
+                <h2 class="section-heading">Monthly Revenue Trend</h2>
+                <div class="chart-card glass">
+                    <canvas id="chartMonthly" height="100"></canvas>
+                </div>
+            </section>
+
+            <!-- ── CATEGORY + STATUS ──────────────────────────── -->
+            <section class="dash-section" id="section-category">
+                <h2 class="section-heading">Sales by Category &amp; Order Status</h2>
+                <div class="two-col">
+                    <div class="chart-card glass">
+                        <h3 class="chart-title">Revenue by Category</h3>
+                        <canvas id="chartCategory" height="220"></canvas>
+                    </div>
+                    <div class="chart-card glass">
+                        <h3 class="chart-title">Order Status Breakdown</h3>
+                        <canvas id="chartStatus" height="220"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── TOP PRODUCTS ───────────────────────────────── -->
+            <section class="dash-section" id="section-products">
+                <h2 class="section-heading">Top 5 Products by Revenue</h2>
+                <div class="chart-card glass">
+                    <canvas id="chartProducts" height="100"></canvas>
+                </div>
+            </section>
+
+            <!-- ── CITY SALES ─────────────────────────────────── -->
+            <section class="dash-section" id="section-geo">
+                <h2 class="section-heading">City-wise Sales</h2>
+                <div class="chart-card glass">
+                    <canvas id="chartCity" height="100"></canvas>
+                </div>
+            </section>
+
+            <!-- ── ORDERS TABLE ───────────────────────────────── -->
+            <section class="dash-section" id="section-orders">
+                <h2 class="section-heading">Recent Orders</h2>
+                <div class="table-card glass">
+                    <div class="table-toolbar">
+                        <input type="text" id="order-search" class="search-input" placeholder="🔍  Search orders…" />
+                        <div class="status-filters">
+                            <button class="filter-btn active" data-status="all" id="f-all">All</button>
+                            <button class="filter-btn" data-status="Delivered" id="f-delivered">Delivered</button>
+                            <button class="filter-btn" data-status="Shipped" id="f-shipped">Shipped</button>
+                            <button class="filter-btn" data-status="Pending" id="f-pending">Pending</button>
+                            <button class="filter-btn" data-status="Cancelled" id="f-cancelled">Cancelled</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table id="orders-table">
+                            <thead>
+                                <tr>
+                                    <th>#ID</th>
+                                    <th>Customer</th>
+                                    <th>City</th>
+                                    <th>Date</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-tbody">
+                                <tr>
+                                    <td colspan="7" class="loading-cell">Loading orders…</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </div><!-- /dash-body -->
+    </main><!-- /dash-main -->
+
+    <script>
+        // ─── Utilities ────────────────────────────────────────────────────────────────
+        const fmt = (n) => '₹ ' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+
+        const CHART_COLORS = [
+            '#6366f1', '#8b5cf6', '#ec4899', '#f59e0b',
+            '#10b981', '#06b6d4', '#f43f5e', '#84cc16'
+        ];
+
+        const chartDefaults = {
+            responsive: true,
+            plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'Inter' } } } },
+            scales: {
+                x: { ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                y: { ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+            }
+        };
+
+        // ─── Sample / Mock Data (shown on Live Server when Flask is not running) ──────
+        const MOCK = {
+            kpis: {
+                total_orders: 1250, total_customers: 847,
+                total_revenue: 184932.50, avg_order_value: 2156.30,
+                delivered: 892, cancelled: 143
+            },
+            monthly: {
+                labels: ['2024-01', '2024-02', '2024-03', '2024-04', '2024-05', '2024-06',
+                    '2024-07', '2024-08', '2024-09', '2024-10', '2024-11', '2024-12'],
+                revenue: [12400, 15200, 13800, 16500, 18200, 14900, 21000, 19500, 17800, 22400, 20100, 23132]
+            },
+            category: {
+                labels: ['Electronics', 'Clothing', 'Home & Garden', 'Sports', 'Books', 'Food'],
+                revenue: [62400, 45200, 31800, 28500, 12200, 4832]
+            },
+            status: {
+                labels: ['Delivered', 'Shipped', 'Pending', 'Cancelled'],
+                counts: [892, 120, 95, 143]
+            },
+            top_products: {
+                products: ['Laptop Pro X', 'Samsung Galaxy S23', 'Nike Air Max', 'Sony Headphones', 'iPad Pro'],
+                units_sold: [145, 212, 380, 167, 98],
+                revenue: [43500, 38160, 22800, 16700, 63700]
+            },
+            city_sales: {
+                cities: ['Mumbai', 'Delhi', 'Bangalore', 'Chennai', 'Hyderabad', 'Pune', 'Kolkata', 'Ahmedabad'],
+                revenue: [42100, 38200, 31500, 24800, 19600, 16400, 12100, 8900]
+            },
+            orders: [
+                { order_id: 1042, customer: 'Rahul Sharma', city: 'Mumbai', order_date: '2024-12-15', status: 'Delivered', items: 3, total: 8450 },
+                { order_id: 1041, customer: 'Priya Singh', city: 'Delhi', order_date: '2024-12-14', status: 'Shipped', items: 2, total: 3200 },
+                { order_id: 1040, customer: 'Amit Kumar', city: 'Bangalore', order_date: '2024-12-13', status: 'Pending', items: 1, total: 15999 },
+                { order_id: 1039, customer: 'Sneha Patel', city: 'Chennai', order_date: '2024-12-12', status: 'Delivered', items: 4, total: 2340 },
+                { order_id: 1038, customer: 'Vikram Rao', city: 'Hyderabad', order_date: '2024-12-11', status: 'Cancelled', items: 2, total: 6800 },
+                { order_id: 1037, customer: 'Ananya Gupta', city: 'Pune', order_date: '2024-12-10', status: 'Delivered', items: 3, total: 4560 },
+                { order_id: 1036, customer: 'Rohan Mehta', city: 'Kolkata', order_date: '2024-12-09', status: 'Shipped', items: 1, total: 1299 },
+                { order_id: 1035, customer: 'Kavya Nair', city: 'Mumbai', order_date: '2024-12-08', status: 'Delivered', items: 5, total: 9870 },
+                { order_id: 1034, customer: 'Suresh Das', city: 'Delhi', order_date: '2024-12-07', status: 'Pending', items: 2, total: 5400 },
+                { order_id: 1033, customer: 'Nisha Joshi', city: 'Ahmedabad', order_date: '2024-12-06', status: 'Delivered', items: 3, total: 3780 },
+                { order_id: 1032, customer: 'Arjun Verma', city: 'Bangalore', order_date: '2024-12-05', status: 'Cancelled', items: 1, total: 2199 },
+                { order_id: 1031, customer: 'Dipika Shah', city: 'Pune', order_date: '2024-12-04', status: 'Delivered', items: 4, total: 7650 }
+            ]
+        };
+
+        // ─── Safe API fetch – connects to Flask even from Live Server ───────
+        const isLiveServer = (location.port !== '5000');
+        const hostname = location.hostname || '127.0.0.1';
+        const apiBase = isLiveServer ? `http://${hostname}:5000` : '';
+
+        async function safeApi(url, mockKey) {
+            const fullUrl = apiBase + url;
+            try {
+                const r = await fetch(fullUrl, { headers: { 'Bypass-Tunnel-Reminder': 'true' } });
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return await r.json();
+            } catch (e) {
+                console.info(`[ECA] Fetch failed for ${fullUrl} – showing sample data.`);
+                return MOCK[mockKey];
+            }
+        }
+
+        // ─── Fix navigation for Live Server vs Flask ─────────
+        if (isLiveServer) {
+            const backLink = document.getElementById('back-home-link');
+            if (backLink) backLink.href = 'index.html';
+        }
+
+        // ─── Date badge ───────────────────────────────────────────────────────────────
+        document.getElementById('date-badge').textContent =
+            new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+        // ─── Sidebar toggle ───────────────────────────────────────────────────────────
+        document.getElementById('menu-btn').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+        });
+
+        // ─── Orders table helpers (defined before async block) ────────────────────────
+        let allOrders = [];
+        let activeStatus = 'all';
+
+        const statusClass = {
+            Delivered: 'status-delivered', Shipped: 'status-shipped',
+            Pending: 'status-pending', Cancelled: 'status-cancelled'
+        };
+
+        function renderTable(rows) {
+            const tbody = document.getElementById('orders-tbody');
+            if (!rows.length) {
+                tbody.innerHTML = '<tr><td colspan="7" class="loading-cell">No orders found.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>#${r.order_id}</td>
+      <td>${r.customer}</td>
+      <td>${r.city}</td>
+      <td>${r.order_date}</td>
+      <td>${r.items}</td>
+      <td>${fmt(r.total)}</td>
+      <td><span class="status-badge ${statusClass[r.status] || ''}">${r.status}</span></td>
+    </tr>`).join('');
+        }
+
+        function applyFilters() {
+            const q = document.getElementById('order-search').value.toLowerCase();
+            let rows = allOrders;
+            if (activeStatus !== 'all') rows = rows.filter(r => r.status === activeStatus);
+            if (q) rows = rows.filter(r =>
+                r.customer.toLowerCase().includes(q) || r.city.toLowerCase().includes(q)
+            );
+            renderTable(rows);
+        }
+
+        // ─── Load all data (with automatic mock fallback) ─────────────────────────────
+        (async () => {
+
+            // KPI Cards
+            const kd = await safeApi('/api/kpis', 'kpis');
+            document.getElementById('kv-revenue').textContent = fmt(kd.total_revenue);
+            document.getElementById('kv-orders').textContent = kd.total_orders;
+            document.getElementById('kv-customers').textContent = kd.total_customers;
+            document.getElementById('kv-aov').textContent = fmt(kd.avg_order_value);
+            document.getElementById('kv-delivered').textContent = kd.delivered;
+            document.getElementById('kv-cancelled').textContent = kd.cancelled;
+            document.querySelectorAll('.kpi-card').forEach((c, i) => {
+                c.style.animationDelay = `${i * 80}ms`;
+                c.classList.add('animate-in');
+            });
+
+            // Monthly Revenue – Line Chart
+            const md = await safeApi('/api/monthly', 'monthly');
+            new Chart(document.getElementById('chartMonthly'), {
+                type: 'line',
+                data: {
+                    labels: md.labels,
+                    datasets: [{
+                        label: 'Revenue (₹)',
+                        data: md.revenue,
+                        borderColor: '#6366f1',
+                        backgroundColor: 'rgba(99,102,241,0.15)',
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#6366f1',
+                        pointRadius: 5,
+                    }]
+                },
+                options: {
+                    ...chartDefaults,
+                    plugins: {
+                        ...chartDefaults.plugins,
+                        tooltip: { callbacks: { label: c => fmt(c.raw) } }
+                    }
+                }
+            });
+
+            // Revenue by Category – Horizontal Bar
+            const cd = await safeApi('/api/category', 'category');
+            new Chart(document.getElementById('chartCategory'), {
+                type: 'bar',
+                data: {
+                    labels: cd.labels,
+                    datasets: [{
+                        label: 'Revenue (₹)',
+                        data: cd.revenue,
+                        backgroundColor: CHART_COLORS,
+                        borderRadius: 6,
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    ...chartDefaults,
+                    plugins: {
+                        ...chartDefaults.plugins,
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: c => fmt(c.raw) } }
+                    }
+                }
+            });
+
+            // Order Status – Doughnut
+            const sd = await safeApi('/api/status', 'status');
+            const statusColors = { Delivered: '#10b981', Shipped: '#6366f1', Pending: '#f59e0b', Cancelled: '#f43f5e' };
+            new Chart(document.getElementById('chartStatus'), {
+                type: 'doughnut',
+                data: {
+                    labels: sd.labels,
+                    datasets: [{
+                        data: sd.counts,
+                        backgroundColor: sd.labels.map(l => statusColors[l] || '#64748b'),
+                        borderWidth: 2,
+                        borderColor: '#1e293b',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    cutout: '65%',
+                    plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'Inter' } } } }
+                }
+            });
+
+            // Top 5 Products – Dual-axis Bar
+            const pd = await safeApi('/api/top_products', 'top_products');
+            new Chart(document.getElementById('chartProducts'), {
+                type: 'bar',
+                data: {
+                    labels: pd.products,
+                    datasets: [
+                        { label: 'Revenue (₹)', data: pd.revenue, backgroundColor: 'rgba(99,102,241,0.8)', borderRadius: 6, yAxisID: 'yRevenue' },
+                        { label: 'Units Sold', data: pd.units_sold, backgroundColor: 'rgba(236,72,153,0.7)', borderRadius: 6, yAxisID: 'yUnits' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { labels: { color: '#94a3b8', font: { family: 'Inter' } } },
+                        tooltip: { callbacks: { label: c => c.dataset.label === 'Revenue (₹)' ? fmt(c.raw) : c.raw + ' units' } }
+                    },
+                    scales: {
+                        x: { ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        yRevenue: { position: 'left', ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        yUnits: { position: 'right', ticks: { color: '#64748b' }, grid: { display: false } }
+                    }
+                }
+            });
+
+            // City-wise Sales – Bar
+            const gd = await safeApi('/api/city_sales', 'city_sales');
+            new Chart(document.getElementById('chartCity'), {
+                type: 'bar',
+                data: {
+                    labels: gd.cities,
+                    datasets: [{
+                        label: 'Revenue (₹)',
+                        data: gd.revenue,
+                        backgroundColor: CHART_COLORS,
+                        borderRadius: 8,
+                    }]
+                },
+                options: {
+                    ...chartDefaults,
+                    plugins: {
+                        ...chartDefaults.plugins,
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: c => fmt(c.raw) } }
+                    }
+                }
+            });
+
+            // Recent Orders Table
+            const od = await safeApi('/api/orders', 'orders');
+            allOrders = od;
+            renderTable(allOrders);
+
+        })();
+
+        // ─── Filter buttons ───────────────────────────────────────────────────────────
+        document.querySelector('.status-filters').addEventListener('click', e => {
+            const btn = e.target.closest('.filter-btn');
+            if (!btn) return;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeStatus = btn.dataset.status;
+            applyFilters();
+        });
+
+        document.getElementById('order-search').addEventListener('input', applyFilters);
+
+        // ─── Smooth-scroll sidebar nav ────────────────────────────────────────────────
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', e => {
+                e.preventDefault();
+                const target = document.querySelector(link.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+                document.getElementById('sidebar').classList.remove('open');
+            });
+        });
+    </script>
+</body>
+
+</html>
